@@ -9,6 +9,50 @@ export interface LlmChoice {
   confidence: number
 }
 
+export interface LlmPreset {
+  id: string
+  label: string
+  baseUrl: string
+  model: string
+  /** 官方的 OpenAI 兼容说明地址，方便核对 */
+  docs: string
+}
+
+/**
+ * 常用平台的 OpenAI 兼容预设。只包含公开的接口地址与模型名，不包含任何 Key。
+ * 信息核对时间：2026-12，来源见 docs 字段。
+ */
+export const LLM_PRESETS: LlmPreset[] = [
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    docs: 'https://platform.openai.com/docs/api-reference',
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com',
+    model: 'deepseek-flash',
+    docs: 'https://api-docs.deepseek.com/',
+  },
+  {
+    id: 'minimax-cn',
+    label: 'MiniMax（国内）',
+    baseUrl: 'https://api.minimax.cn/v1',
+    model: 'MiniMax-M3',
+    docs: 'https://platform.minimaxi.com/docs/api-reference/text-openai-api',
+  },
+  {
+    id: 'minimax-intl',
+    label: 'MiniMax（国际）',
+    baseUrl: 'https://api.minimax.io/v1',
+    model: 'MiniMax-M4',
+    docs: 'https://platform.minimax.io/docs/api-reference/text-openai-api',
+  },
+]
+
 export interface LlmRequestInput {
   date: string
   city: string

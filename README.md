@@ -76,9 +76,19 @@ cd android
 
 打开「设置 → 大模型推荐」：
 
-- **Base URL**：OpenAI 兼容地址，例如 `https://api.openai.com/v1`（也支持自建网关，填到 `/v1` 即可）。
-- **模型名**：例如 `gpt-4o-mini` 或网关支持的模型 ID。
-- **API Key**：仅写入本机 IndexedDB 的 `meta` 表，不进入导出备份，也不会上传给任何第三方；请求只直接发往你填写的 Base URL。
+设置页内置常用平台预设，选中后只会自动填入 Base URL 与模型名，**API Key 始终需要手动填写**：
+
+| 预设 | Base URL | 模型名 | 来源 |
+| --- | --- | --- | --- |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | OpenAI API 文档 |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash` | [DeepSeek API Docs](https://api-docs.deepseek.com/) |
+| MiniMax（国内） | `https://api.minimax.cn/v1` | `MiniMax-M3` | [MiniMax 开放平台 · OpenAI SDK](https://platform.minimaxi.com/docs/api-reference/text-openai-api) |
+| MiniMax（国际） | `https://api.minimax.io/v1` | `MiniMax-M4` | [MiniMax API Docs · OpenAI SDK](https://platform.minimax.io/docs/api-reference/text-openai-api) |
+
+- 预设信息核对时间为 2026-12，模型名会随平台更新，过时后直接在「模型名」里改即可；手动修改 Base URL 或模型名会自动切回「自定义」，不选预设时保持原有默认值不变。
+- **Base URL**：OpenAI 兼容地址，可填官方地址或自建网关（填到 `/v1` 即可）。
+- **模型名**：对应平台的模型 ID，以官方文档为准。
+- **API Key**：仅写入本机 IndexedDB 的 `meta` 表，不进入导出备份，也不会打包进 APK 或提交到仓库；请求只直接发往你填写的 Base URL。
 - 保存后可用「测试连接」确认接口可用；今日页会标记「大模型参与挑选」，失败时显示降级原因。
 
 工作方式：规则引擎先做硬约束与打分，产出前 8 套合规候选；大模型只在这 8 套中选择一套并给出 1–3 条中文理由，返回必须为 `{"pick": 序号, "reasons": [...]}`，序号越界、JSON 非法、网络错误或超过 9 秒都会自动回退到规则引擎结果。

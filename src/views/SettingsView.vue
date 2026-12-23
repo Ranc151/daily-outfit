@@ -13,7 +13,7 @@ import {
   resetEverything,
   restoreBackup,
 } from '../services/backup'
-import { testLlmConnection } from '../services/llm'
+import { LLM_PRESETS, testLlmConnection } from '../services/llm'
 import { searchCities, type CitySearchResult } from '../services/weather'
 import { usePrefsStore } from '../stores/prefs'
 import { useTodayStore } from '../stores/today'
@@ -35,17 +35,31 @@ const importInput = ref<HTMLInputElement | null>(null)
 const importing = ref(false)
 const exporting = ref(false)
 const llm = reactive<LlmConfig>(defaultLlmConfig())
+const llmPreset = ref('custom')
 const llmTesting = ref(false)
 const llmSaving = ref(false)
 const llmTestResult = ref('')
 const llmTestError = ref(false)
 
 onMounted(async () => {
-  Object.assign(llm, await getLlmConfig())
+  const config = await getLlmConfig()
+  Object.assign(llm, config)
+  const matched = LLM_PRESETS.find(
+    (preset) => preset.baseUrl === config.baseUrl && preset.model === config.model,
+  )
+  llmPreset.value = matched?.id ?? 'custom'
 })
 
-async function saveLlm() {
-  llmSaving.value = true
+/** 预设只填充接口地址与模型名，Key 永远由用户手动填写 */
+function applyLlmPreset() {
+  const preset = LLM_PRESETS.find((item) => item.id === llmPreset.value)
+  if (!preset) return
+  llm.baseUrl = preset.baseUrl
+  llm.model = preset.model
+  llmTestResult.value = ''
+}
+
+async function saveLlm() {  llmSaving.value = true
   try {
     await saveLlmConfig({
       ...llm,
@@ -474,17 +488,34 @@ const PWA_HINT = '把本页添加到主屏即可当 App 用，断网时仍能看
 
       <template v-if="llm.enabled">
         <label class="field">
+          <span>服务预设</span>
+          <select v-model="llmPreset" class="input" @change="applyLlmPreset">
+            <option value="custom">自定义（手动填写）</option>
+            <option v-for="preset in LLM_PRESETS" :key="preset.id" :value="preset.id">
+              {{ preset.label }}
+            </option>
+          </select>
+        </label>
+        <p class="note">预设只填入 Base URL 与模型名，API Key 仍需手动填写。</p>
+
+        <label class="field">
           <span>Base URL</span>
           <input
             v-model="llm.baseUrl"
             class="input"
             inputmode="url"
             placeholder="https://api.openai.com/v1"
+            @input="llmPreset = 'custom'"
           />
         </label>
         <label class="field">
           <span>模型名</span>
-          <input v-model="llm.model" class="input" placeholder="gpt-4o-mini" />
+          <input
+            v-model="llm.model"
+            class="input"
+            placeholder="gpt-4o-mini"
+            @input="llmPreset = 'custom'"
+          />
         </label>
         <label class="field">
           <span>API Key</span>
