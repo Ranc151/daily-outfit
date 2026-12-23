@@ -1,0 +1,36 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+dev-dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# 交付物：APK 等构建结果，不进仓库
+deliverables/
+*.apk
+*.aab
+
+# Android / Gradle 生成目录（android/.gitignore 另有一份明细）
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# 本地环境与密钥
+.env
+.env.*
+*.local
+.DS_Store
+
+# 应用导出的本地备份（含衣物数据，不提交）
+daily-outfit-backup-*.json
+*-backup.json
+
+# 日志与临时文件
+*.log
