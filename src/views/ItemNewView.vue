@@ -6,7 +6,9 @@ import ItemForm from '../components/ItemForm.vue'
 import { makeId } from '../domain/catalog'
 import type { ColorInfo } from '../domain/models'
 import { createDraft, draftToItem, inheritMaterials, type ItemDraft } from '../services/itemDraft'
+import { isNativeApp } from '../services/http'
 import { processPhoto } from '../services/photo'
+import { takePhoto } from '../services/photoCapture'
 import { useUiStore } from '../stores/ui'
 import { useWardrobeStore } from '../stores/wardrobe'
 
@@ -55,7 +57,7 @@ async function drain() {
   }
 }
 
-function addFiles(files: FileList | null) {
+function addFiles(files: FileList | File[] | null) {
   if (!files?.length) return
   const list = Array.from(files).slice(0, 20)
   if (files.length > 20) ui.toast('单次最多 20 张，已取前 20 张', 'warn')
@@ -96,7 +98,18 @@ function pickFiles() {
 }
 
 function pickCamera() {
-  cameraInput.value?.click()
+  if (!isNativeApp()) {
+    cameraInput.value?.click()
+    return
+  }
+  void (async () => {
+    try {
+      const file = await takePhoto()
+      if (file) addFiles([file])
+    } catch (error) {
+      ui.toast(error instanceof Error ? error.message : '打开相机失败', 'warn')
+    }
+  })()
 }
 
 function removeEntry(index: number) {
@@ -181,18 +194,18 @@ onBeforeUnmount(() => {
         <span class="upload__ring"></span>
         <AppIcon name="camera" :size="30" :stroke-width="1.4" />
       </div>
-      <h2 class="upload__title">一次选 5–10 张，逐张确认</h2>
+      <h2 class="upload__title">拍一张，或从相册选 5–10 张</h2>
       <p class="upload__text">
-        照片会在本机压缩到长边 1024 并裁成方形，自动取主色，不上传服务器。单次最多 20 张，随时退出，已保存的不丢。
+        手机内可直接调起相机，也能从相册多选。照片会在本机压缩到长边 1024 并裁成方形，自动取主色，不上传服务器。单次最多 20 张，随时退出，已保存的不丢。
       </p>
       <div class="upload__actions">
         <button type="button" class="btn btn--primary" @click="pickFiles">
           <AppIcon name="upload" :size="16" />
-          选择照片
+          从相册选择
         </button>
         <button type="button" class="btn btn--ghost" @click="pickCamera">
           <AppIcon name="camera" :size="16" />
-          拍一张
+          拍照
         </button>
       </div>
     </section>
